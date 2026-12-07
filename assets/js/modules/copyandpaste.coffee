@@ -35,14 +35,6 @@ copyAndPaste = (pasteboard) ->
 				$("html").addClass("no-copyandpaste")
 				return
 
-			# Clipboard fallback
-			if usePasteArea
-				pasteArea
-					.appendTo("body")
-					.focus()
-
-				$(document).on "click", focusPasteArea
-
 			$(window).on "paste", onPaste
 
 		# Hides the elements related to the module
