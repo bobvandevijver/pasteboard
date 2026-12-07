@@ -11,40 +11,16 @@ copyAndPaste = (pasteboard) ->
 					.addClass("pastearea")
 					.attr("contenteditable", "")
 
-	usePasteArea = (->
-		$.browser.mozilla
-	)()
-
 	onPaste = (e) ->
-		if usePasteArea
-			setTimeout parsePaste, 1
-		else
-			items = e.originalEvent.clipboardData.items
-			unless items
-				$("html").addClass("no-copyandpaste")
+		items = e.originalEvent.clipboardData.items
+		unless items
+			$("html").addClass("no-copyandpaste")
+			return
+
+		for item in items
+			if /image/.test item.type
+				pasteboard.fileHandler.readFile item.getAsFile(), paste: true
 				return
-
-			for item in items
-				if /image/.test item.type
-					pasteboard.fileHandler.readFile item.getAsFile(), paste: true
-					return
-
-			$(pasteboard).trigger "noimagefound", paste: true
-
-	parsePaste = () ->
-		child = pasteArea[0].childNodes[0]
-		pasteArea.html("")
-
-		if child and child.tagName is "IMG"
-			# Base64 encoded
-			if /^data:image/i.test child.src
-				pasteboard.fileHandler.readData child.src, paste: true
-				return
-			# External image URL
-			else if /^http(s?):\/\//i.test child.src
-				pasteboard.fileHandler.readExternalImage child.src, paste: true
-				return
-
 
 		$(pasteboard).trigger "noimagefound", paste: true
 
